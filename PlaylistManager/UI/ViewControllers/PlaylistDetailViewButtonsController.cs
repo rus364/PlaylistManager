@@ -1,4 +1,4 @@
-﻿using BeatSaberMarkupLanguage;
+using BeatSaberMarkupLanguage;
 using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberPlaylistsLib.Types;
 using PlaylistManager.Configuration;
@@ -122,8 +122,8 @@ namespace PlaylistManager.UI
 
             var levelPaths = selectedPlaylist.BeatmapLevels
                 .Where(l => !l.hasPrecalculatedData)
-                .Select(l => SongCore.Collections.GetLoadedSaveData(l.levelID)?.customLevelFolderInfo.folderPath)
-                .Where(p => p != null)
+                .Select(l => SongCore.Loader.CustomLevels.FirstOrDefault(p => p.Value == l).Key)
+                .Where(p => !string.IsNullOrWhiteSpace(p) && System.IO.Path.IsPathRooted(p) && System.IO.Directory.Exists(p))
                 .ToList();
             await loader.DeleteSongsAsync(levelPaths);
 

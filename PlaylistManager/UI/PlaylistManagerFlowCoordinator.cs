@@ -1,4 +1,4 @@
-﻿using HMUI;
+using HMUI;
 using System;
 using Zenject;
 using BeatSaberMarkupLanguage;
@@ -28,7 +28,7 @@ namespace PlaylistManager.UI
             settingsViewController.DismissFlowEvent -= DismissFlowCoordinator;
         }
 
-        public override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling)
+        protected override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling)
         {
             ProvideInitialViewControllers(settingsViewController, null, contributorsViewController);
         }

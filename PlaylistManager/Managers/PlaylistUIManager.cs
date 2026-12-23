@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Zenject;
 using PlaylistManager.Interfaces;
@@ -26,13 +26,13 @@ namespace PlaylistManager.Managers
 
         private readonly List<ILevelCategoryUpdater> levelCategoryUpdaters;
         private readonly IPMRefreshable refreshable;
-        private readonly IPlatformUserModel platformUserModel;
+        private readonly OculusStudios.Platform.Core.IPlatform platformUserModel;
 
         public event Action<IReadOnlyList<BeatmapLevelPack>, int> LevelCollectionTableViewUpdatedEvent;
 
         internal PlaylistUIManager(AnnotatedBeatmapLevelCollectionsViewController annotatedBeatmapLevelCollectionsViewController, LevelCollectionNavigationController levelCollectionNavigationController,
             SelectLevelCategoryViewController selectLevelCategoryViewController, SettingsViewController settingsViewController, PlaylistSequentialDownloader playlistDownloader,
-            List<ILevelCategoryUpdater> levelCategoryUpdaters, IPMRefreshable refreshable, IPlatformUserModel platformUserModel)
+            List<ILevelCategoryUpdater> levelCategoryUpdaters, IPMRefreshable refreshable, OculusStudios.Platform.Core.IPlatform platformUserModel)
         {
             this.annotatedBeatmapLevelCollectionsViewController = annotatedBeatmapLevelCollectionsViewController;
             this.levelCollectionNavigationController = levelCollectionNavigationController;
@@ -149,14 +149,14 @@ namespace PlaylistManager.Managers
         {
             if (PluginConfig.Instance.AutomaticAuthorName)
             {
-                var user = await platformUserModel.GetUserInfo(CancellationToken.None);
+                var user = platformUserModel.user;
                 if (PluginConfig.Instance.AuthorName == null && user == null)
                 {
                     PluginConfig.Instance.AuthorName = nameof(PlaylistManager);
                 }
                 else
                 {
-                    PluginConfig.Instance.AuthorName = user?.userName ?? PluginConfig.Instance.AuthorName;
+                    PluginConfig.Instance.AuthorName = user?.displayName ?? PluginConfig.Instance.AuthorName;
                 }
             }
             else

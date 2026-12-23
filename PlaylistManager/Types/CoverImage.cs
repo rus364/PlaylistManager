@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using BeatSaberPlaylistsLib;
@@ -63,7 +63,7 @@ namespace PlaylistManager.Types
                     {
                         var imageBytes = new byte[imageStream.Length];
                         imageStream.Read(imageBytes, 0, (int)imageStream.Length);
-                        coverImage._sprite = BeatSaberMarkupLanguage.Utilities.LoadSpriteRaw(imageBytes);
+                        coverImage._sprite = global::LocalPlaylistIcons.FromBytes(imageBytes);
                         if (coverImage._sprite != null)
                         {
                             coverImage.SpriteWasLoaded = true;
@@ -87,7 +87,7 @@ namespace PlaylistManager.Types
             });
 
             if (!CoroutineRunning)
-                SharedCoroutineStarter.instance.StartCoroutine(SpriteLoadCoroutine());
+                UnityEngine.Object.FindObjectOfType<HMUI.FlowCoordinator>()?.StartCoroutine(SpriteLoadCoroutine());
         }
 
         private static IEnumerator<YieldInstruction> SpriteLoadCoroutine()
@@ -106,7 +106,7 @@ namespace PlaylistManager.Types
             }
             CoroutineRunning = false;
             if (SpriteQueue.Count > 0)
-                SharedCoroutineStarter.instance.StartCoroutine(SpriteLoadCoroutine());
+                UnityEngine.Object.FindObjectOfType<HMUI.FlowCoordinator>()?.StartCoroutine(SpriteLoadCoroutine());
         }
     }
 }

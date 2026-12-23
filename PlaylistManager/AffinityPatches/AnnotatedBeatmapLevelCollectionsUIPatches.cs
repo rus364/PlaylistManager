@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using SiraUtil.Affinity;
 using UnityEngine;
@@ -79,7 +79,12 @@ namespace PlaylistManager.AffinityPatches
 
             if (_annotatedBeatmapLevelCollectionsViewController._annotatedBeatmapLevelCollectionsGridView._annotatedBeatmapLevelCollections.Count <= __instance._visibleColumnCount)
             {
-                __result = __instance._columnWidth;
+                // Align short custom lists using the actual grid width on this version.
+                if (_selectLevelCategoryViewController.selectedLevelCategory == SelectLevelCategoryViewController.LevelCategory.CustomSongs)
+                {
+                    int unused = Math.Max(0, __instance._columnCount - __instance._visibleColumnCount);
+                    __result = __instance._columnWidth * (unused / 2f);
+                }
 
                 return;
             }

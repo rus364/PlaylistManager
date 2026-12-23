@@ -1,4 +1,4 @@
-﻿using BeatSaberMarkupLanguage;
+using BeatSaberMarkupLanguage;
 using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Components;
 using BeatSaberMarkupLanguage.FloatingScreen;
@@ -87,11 +87,11 @@ namespace PlaylistManager.UI
             this.pluginMetadata = pluginMetadata.Value;
             this.bsmlParser = bsmlParser;
 
-            levelPacksSprite = BeatSaberMarkupLanguage.Utilities.FindSpriteInAssembly("PlaylistManager.Icons.LevelPacks.png");
-            customPacksSprite = BeatSaberMarkupLanguage.Utilities.FindSpriteInAssembly("PlaylistManager.Icons.CustomPacks.png");
-            playlistsSprite = BeatSaberMarkupLanguage.Utilities.FindSpriteInAssembly("PlaylistManager.Icons.Playlists.png");
-            foldersSprite = BeatSaberMarkupLanguage.Utilities.FindSpriteInAssembly("PlaylistManager.Icons.Folders.png");
-            folderIcon = BeatSaberMarkupLanguage.Utilities.FindSpriteInAssembly("PlaylistManager.Icons.FolderIcon.png");
+            levelPacksSprite = global::LocalPlaylistIcons.Read("PlaylistManager.Icons.LevelPacks.png");
+            customPacksSprite = global::LocalPlaylistIcons.Read("PlaylistManager.Icons.CustomPacks.png");
+            playlistsSprite = global::LocalPlaylistIcons.Read("PlaylistManager.Icons.Playlists.png");
+            foldersSprite = global::LocalPlaylistIcons.Read("PlaylistManager.Icons.Folders.png");
+            folderIcon = global::LocalPlaylistIcons.Read("PlaylistManager.Icons.FolderIcon.png");
 
             tableCells = new List<CustomListTableData.CustomCellInfo>();
             folderMode = FolderMode.None;
