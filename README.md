@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Beat Saber PC 1.47.0 compatibility** is available on the [compat/bs-1.47.0 branch](https://github.com/rus364/PlaylistManager/tree/compat/bs-1.47.0) of this fork. This build adapts playlist handling and the menu layout for 1.47.0.
+
 <img src="https://github.com/rithik-b/PlaylistManager/blob/master/PlaylistManager/Icons/Logo.png?raw=true" alt="Logo created by Interz" width="256" height="256">
 
 # PlaylistManager
