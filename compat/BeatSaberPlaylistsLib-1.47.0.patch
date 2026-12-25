@@ -1,0 +1,112 @@
+BeatSaberPlaylistsLib upstream base: 61617115d2188830bb83abb4f855fff4ebe1e402
+Apply from the library checkout with git apply. Build the BeatSaber target against Beat Saber 1.47.0 and SongCore 3.17.0.
+
+diff --git a/BeatSaberPlaylistsLib.BeatSaber/Types/Playlist.BeatSaber.cs b/BeatSaberPlaylistsLib.BeatSaber/Types/Playlist.BeatSaber.cs
+index 47fac74..865c8a9 100644
+--- a/BeatSaberPlaylistsLib.BeatSaber/Types/Playlist.BeatSaber.cs
++++ b/BeatSaberPlaylistsLib.BeatSaber/Types/Playlist.BeatSaber.cs
+@@ -240,7 +240,7 @@ namespace BeatSaberPlaylistsLib.Types
+             {
+                 Difficulty difficulty = new Difficulty() {
+                     BeatmapDifficulty = beatmapKey.Value.difficulty,
+-                    Characteristic = beatmapKey.Value.beatmapCharacteristic.serializedName,
++                    Characteristic = BeatSaber::BeatmapCharacteristicExtensions.SerializedName(beatmapKey.Value.characteristic),
+                 };
+                 song.Difficulties = new List<Difficulty> { difficulty };
+             }
+@@ -317,4 +317,4 @@ namespace BeatSaberPlaylistsLib.Types
+         #endregion
+     }
+ }
+-#endif
+\ No newline at end of file
++#endif
+diff --git a/BeatSaberPlaylistsLib.BeatSaber/Types/PlaylistLevel.cs b/BeatSaberPlaylistsLib.BeatSaber/Types/PlaylistLevel.cs
+index a48bb14..c65c77a 100644
+--- a/BeatSaberPlaylistsLib.BeatSaber/Types/PlaylistLevel.cs
++++ b/BeatSaberPlaylistsLib.BeatSaber/Types/PlaylistLevel.cs
+@@ -1,5 +1,7 @@
+ ﻿extern alias BeatSaber;
+ 
++using System.Linq;
++
+ namespace BeatSaberPlaylistsLib.Types
+ {
+     /// <summary>
+@@ -13,7 +15,13 @@ namespace BeatSaberPlaylistsLib.Types
+         public IPlaylistSong playlistSong { get; }
+ 
+         internal PlaylistLevel(IPlaylistSong playlistSong, BeatSaber::BeatmapLevel beatmapLevel)
+-            : base(beatmapLevel.version, beatmapLevel.hasPrecalculatedData, beatmapLevel.levelID, beatmapLevel.songName, beatmapLevel.songSubName, beatmapLevel.songAuthorName, beatmapLevel.allMappers, beatmapLevel.allLighters, beatmapLevel.beatsPerMinute, beatmapLevel.integratedLufs, beatmapLevel.songTimeOffset, beatmapLevel.previewStartTime, beatmapLevel.previewDuration, beatmapLevel.songDuration, beatmapLevel.contentRating, beatmapLevel.previewMediaData, beatmapLevel._beatmapBasicDatas)
++            : base(beatmapLevel.version, beatmapLevel.hasPrecalculatedData, beatmapLevel.levelID,
++                   beatmapLevel.songName, beatmapLevel.songSubName, beatmapLevel.songAuthorName,
++                   beatmapLevel.allMappers, beatmapLevel.allLighters, beatmapLevel.beatsPerMinute,
++                   beatmapLevel.integratedLufs, beatmapLevel.songTimeOffset, beatmapLevel.previewStartTime,
++                   beatmapLevel.previewDuration, beatmapLevel.songDuration, beatmapLevel.contentRating,
++                   beatmapLevel.previewMediaData, beatmapLevel.gameplayTypeBeatmapBasicData.ToDictionary(
++                       entry => entry.Key, entry => entry.Value))
+         {
+             this.playlistSong = playlistSong;
+         }
+diff --git a/BeatSaberPlaylistsLib.BeatSaber/Types/PlaylistLevelPack.cs b/BeatSaberPlaylistsLib.BeatSaber/Types/PlaylistLevelPack.cs
+index 8df5090..9f1486d 100644
+--- a/BeatSaberPlaylistsLib.BeatSaber/Types/PlaylistLevelPack.cs
++++ b/BeatSaberPlaylistsLib.BeatSaber/Types/PlaylistLevelPack.cs
+@@ -14,7 +14,10 @@ namespace BeatSaberPlaylistsLib.Types
+         public IPlaylist playlist { get; }
+ 
+         internal PlaylistLevelPack(IPlaylist playlist)
+-            : base(playlist.ID, Regex.Replace(playlist.Title, @"\t|\n|\r", " "), Regex.Replace(playlist.Title, @"\t|\n|\r", " "), playlist.Sprite, playlist.SmallSprite, BeatSaber::PackBuyOption.Default, playlist.BeatmapLevels, BeatSaber::PlayerSensitivityFlag.Unknown)
++            : base(playlist.ID, Regex.Replace(playlist.Title, @"\t|\n|\r", " "),
++                   Regex.Replace(playlist.Title, @"\t|\n|\r", " "), playlist.Sprite,
++                   playlist.SmallSprite, BeatSaber::PackBuyOption.Default, playlist.BeatmapLevels,
++                   BeatSaber::PlayerSensitivityFlag.Unknown, isDiscontinued: false)
+         {
+             this.playlist = playlist;
+         }
+diff --git a/BeatSaberPlaylistsLib.BeatSaber/Utilities.BeatSaber.cs b/BeatSaberPlaylistsLib.BeatSaber/Utilities.BeatSaber.cs
+index f2e191c..2fd67ac 100644
+--- a/BeatSaberPlaylistsLib.BeatSaber/Utilities.BeatSaber.cs
++++ b/BeatSaberPlaylistsLib.BeatSaber/Utilities.BeatSaber.cs
+@@ -8,12 +8,16 @@ using System.IO;
+ using IPA.Loader;
+ using Graphics = System.Drawing.Graphics;
+ using System.Linq;
++using System.Reflection;
+ using System.Threading;
+ 
+ namespace BeatSaberPlaylistsLib
+ {
+     public static partial class Utilities
+     {
++        private static readonly FieldInfo? CoverSpritePath = typeof(BeatSaber::FileSystemPreviewMediaData)
++            .GetField("_coverSpritePath", BindingFlags.Instance | BindingFlags.NonPublic);
++
+         private static Lazy<Sprite?> _defaultSpriteLoader = new Lazy<Sprite?>(() =>
+         {
+             Logger?.Invoke("Loading default sprite.", null);
+@@ -89,14 +93,10 @@ namespace BeatSaberPlaylistsLib
+         /// <returns></returns>
+         public static Stream? GetStreamFromBeatmap(BeatSaber::BeatmapLevel? beatmapLevel)
+         {
+-            if (beatmapLevel is { hasPrecalculatedData: false } && SongCore.Collections.GetLoadedSaveData(beatmapLevel.levelID) is { standardLevelInfoSaveData: not null } loadedSaveData)
++            if (beatmapLevel is { hasPrecalculatedData: false, previewMediaData: BeatSaber::FileSystemPreviewMediaData media }
++                && CoverSpritePath?.GetValue(media) is string path && File.Exists(path))
+             {
+-                var fileName = loadedSaveData.standardLevelInfoSaveData.coverImageFilename;
+-                var customLevelPath = loadedSaveData.customLevelFolderInfo.folderPath;
+-                if (!string.IsNullOrEmpty(fileName))
+-                {
+-                    return new FileStream(Path.Combine(customLevelPath, fileName), FileMode.Open, FileAccess.Read, FileShare.Read, 0x4096, true);
+-                }
++                return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 0x4096, true);
+             }
+             return GetDefaultImageStream();
+         }
+@@ -147,4 +147,4 @@ namespace BeatSaberPlaylistsLib
+         }
+     }
+ }
+-#endif
+\ No newline at end of file
++#endif
